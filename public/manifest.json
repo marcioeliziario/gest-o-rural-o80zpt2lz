@@ -1,0 +1,23 @@
+{
+  "name": "Gestão Rural | MJ Digital",
+  "short_name": "Gestão Rural",
+  "description": "Do plantio à comercialização — plataforma de gestão rural para propriedades, projetos e finanças.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#245C38",
+  "theme_color": "#245C38",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-512.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "64x64",
+      "type": "image/svg+xml"
+    }
+  ]
+}

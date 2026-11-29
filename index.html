@@ -1,0 +1,28 @@
+<!-- HTML template for the frontend react app: https://developer.mozilla.org/en-US/docs/Web/HTML -->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestão Rural | MJ Digital</title>
+    <meta name="description" content="Gestão Rural | MJ Digital — Do plantio à comercialização. Plataforma moderna de gestão rural para propriedades, projetos e finanças." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#245C38" />
+    <script>
+      try {
+        const t = localStorage.getItem('theme') || 'system'
+        const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', dark)
+      } catch (e) {}
+    </script>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <!-- @skip-protected: Do not remove. Required for app features. -->
+    <script src="https://goskip.dev/skip.js"></script>
+    <!-- @skip-protected: Do not remove. App entrypoint. -->
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

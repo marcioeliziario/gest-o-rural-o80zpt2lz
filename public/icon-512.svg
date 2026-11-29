@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#245C38"/>
+      <stop offset="100%" stop-color="#183D25"/>
+    </linearGradient>
+    <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A5C678"/>
+      <stop offset="100%" stop-color="#7D9B59"/>
+    </linearGradient>
+    <linearGradient id="furrowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#987454"/>
+      <stop offset="100%" stop-color="#B48D69"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background rounded shield -->
+  <rect width="512" height="512" rx="120" fill="url(#bgGrad)"/>
+
+  <!-- Earth furrow lines / Planting rows -->
+  <path d="M 80 400 C 180 340, 332 340, 432 400" stroke="url(#furrowGrad)" stroke-width="20" stroke-linecap="round" fill="none" opacity="0.9"/>
+  <path d="M 120 435 C 200 390, 312 390, 392 435" stroke="url(#furrowGrad)" stroke-width="14" stroke-linecap="round" fill="none" opacity="0.6"/>
+
+  <!-- Central Growing Plant / Sprout -->
+  <!-- Stem -->
+  <path d="M 256 360 L 256 160" stroke="#F5F3EB" stroke-width="18" stroke-linecap="round"/>
+
+  <!-- Left Leaf -->
+  <path d="M 256 260 C 180 250, 140 180, 160 120 C 220 120, 250 190, 256 260 Z" fill="url(#leafGrad)"/>
+  <path d="M 256 260 C 210 200, 180 150, 160 120" stroke="#245C38" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.4"/>
+
+  <!-- Right Leaf -->
+  <path d="M 256 210 C 330 200, 370 130, 350 70 C 290 70, 260 140, 256 210 Z" fill="url(#leafGrad)"/>
+  <path d="M 256 210 C 300 150, 330 100, 350 70" stroke="#245C38" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.4"/>
+
+  <!-- Golden / Sun seed node -->
+  <circle cx="256" cy="140" r="16" fill="#F5F3EB"/>
+</svg>
