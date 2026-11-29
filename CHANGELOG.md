@@ -5,6 +5,20 @@ Todas as alterações notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [0.0.6] - 2026-11-29
+
+### Corrigido
+
+- **Build:** Corrigido o import do cliente PocketBase no `FieldDiaryPhotoGallery` (o módulo exporta `pb` como default), que quebrava o build da versão 0.0.5.
+- **Vínculo financeiro dos custos do diário:** gastos registrados a partir de uma entrada (combustível, alimentação, transporte, materiais, equipamentos, serviços e outros) agora recebem o `financial_link_id` da entrada, aparecendo agrupados no Financeiro sem duplicidade.
+- **Tipos de custo:** adicionados os tipos `equipment` (Equipamentos) e `services` (Serviços) ao formulário de custos do diário.
+
+### Alterado
+
+- **Diário de Campo (0.0.6):** entrada criada já com seu grupo financeiro (`diary_<id>`) na criação; visualização de custos por entrada extraída para `src/lib/fieldDiaryFinance.ts`.
+- **Financeiro & Painel:** lançamentos com `origin = 'field_diary'` exibem o selo "Origem: Diário de Campo" (além de "Origem: Diária" e "Manual").
+- **Navegação:** menu lateral agora abre o submenu "Entradas & Fotos" do Diário de Campo (módulo entregue), mantendo a navegação inferior mobile apontando para a página real.
+
 ## [0.0.1] - 2025-05-18
 
 ### Adicionado

@@ -1,6 +1,12 @@
 # Roadmap de Evolução — Gestão Rural (MJ Digital)
 
-## Versão 0.0.1 (Atual — Concluída)
+## Versão 0.0.6 (Atual — Concluída)
+
+- [x] **Diário de Campo Fotográfico (entregue):** página real em `/diario-campo` com listagem por data e propriedade, filtros por período ("de"/"até"), formulário mobile-friendly com datas retroativas, galeria de fotos privadas com visualização ampliada (lightbox) e custos lançados no diário (diárias, combustível, alimentação, transporte, materiais, equipamentos, serviços e outros), todos agrupados por `financial_link_id` no Financeiro — origem única (`daily_record` para diárias, `field_diary` para os demais).
+
+---
+
+## Versão 0.0.1 (Concluída)
 
 - [x] Fundação completa em React + TypeScript + Vite + Tailwind.
 - [x] Identidade visual oficial: Verde floresta, Verde cultivo, Terra e Areia.
@@ -21,8 +27,8 @@
 
 ## Proposta para a Versão 0.0.2 (Próxima Etapa)
 
-- [ ] **Diário de Campo Fotográfico:** Upload de fotos de atividades no campo com compressão no cliente.
-- [ ] **Talhões e Subdivisão de Áreas:** Cadastro de talhões dentro das propriedades com cálculo de densidade de mudas.
+- [x] **Diário de Campo Fotográfico:** Entregue na versão 0.0.6.
+- [ ] **Talhões e Subdivisão de Áreas:** Cadastro de talhões dentro das propriedades com cálculo de densidade de mudas (hoje o diário usa `batch_code` texto até a coleção `field_parcels` existir).
 - [ ] **Exportação de Relatórios:** Geração de balanços em PDF e planilhas CSV das diárias e despesas.
 - [ ] **Módulo de Insumos & Combustíveis:** Controle de estoque simples para combustível de motores, óleo 2T e insumos.
 - [ ] **Anexos em Lançamentos Financeiros:** Upload de recibos e notas fiscais nos lançamentos.

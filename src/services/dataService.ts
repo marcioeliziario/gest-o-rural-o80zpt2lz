@@ -646,6 +646,8 @@ export async function createFieldDiaryExpense(
     food: 'Alimentação',
     transport: 'Transporte',
     materials: 'Materiais',
+    equipment: 'Equipamentos',
+    services: 'Serviços',
     other: 'Outros (diário)',
   }
 

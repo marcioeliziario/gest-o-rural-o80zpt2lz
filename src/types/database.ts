@@ -184,7 +184,15 @@ export interface FinancialTransaction {
   }
 }
 
-export type FieldDiaryCostType = 'labor' | 'fuel' | 'food' | 'transport' | 'materials' | 'other'
+export type FieldDiaryCostType =
+  | 'labor'
+  | 'fuel'
+  | 'food'
+  | 'transport'
+  | 'materials'
+  | 'equipment'
+  | 'services'
+  | 'other'
 
 export const FIELD_DIARY_COST_LABELS: Record<FieldDiaryCostType, string> = {
   labor: 'Diárias (mão de obra)',
@@ -192,6 +200,8 @@ export const FIELD_DIARY_COST_LABELS: Record<FieldDiaryCostType, string> = {
   food: 'Alimentação',
   transport: 'Transporte',
   materials: 'Materiais',
+  equipment: 'Equipamentos',
+  services: 'Serviços',
   other: 'Outros',
 }
 

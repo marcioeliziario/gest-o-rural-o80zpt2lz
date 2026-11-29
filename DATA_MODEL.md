@@ -114,6 +114,7 @@ Todas as coleções da plataforma possuem regras de isolamento no backend (Row-L
 - `category_id` (relation -> `expense_categories`, opcional)
 - `worker_id` (relation -> `workers`, opcional)
 - `daily_record_id` (relation -> `daily_work_records`, opcional) — Garante origem única e previne duplicidade
+- `financial_link_id` (text, opcional) — Agrupa TODOS os lançamentos gerados por uma mesma entrada do Diário de Campo (`diary_<entry_id>`); diárias (origin `daily_record`) e demais custos (origin `field_diary`) compartilham o mesmo link
 - `date` (text, YYYY-MM-DD)
 - `transaction_type` (select: `operational_expense`, `investment`, `revenue`)
 - `origin` (select: `manual`, `daily_record`, `field_diary`)
@@ -125,6 +126,24 @@ Todas as coleções da plataforma possuem regras de isolamento no backend (Row-L
 - `payment_method` (select: `cash`, `pix`, `transfer`, `bank_slip`, `card`, `other`)
 - `is_active` (bool) — Inativação segura
 - `created_by` (relation -> `users`)
+
+### `field_diary_entries` (Diário de Campo com Fotos)
+
+- `id` (string, PK)
+- `company_id` (relation -> `companies`)
+- `property_id` (relation -> `properties`)
+- `project_id` (relation -> `projects`, opcional)
+- `crop_id` (relation -> `crops`, opcional)
+- `batch_code` (text, opcional) — Talhão como código/descrição livre (até a coleção `field_parcels` existir)
+- `date` (text, YYYY-MM-DD) — Datas retroativas permitidas
+- `activities` (text) — Descrição das atividades executadas
+- `observations` (text, opcional)
+- `weather` (text, opcional)
+- `photos` (file, múltiplo, protected: true) — Acesso via file token (`PBGenerateFileToken`)
+- `attachments` (file, múltiplo, protected: true)
+- `financial_link_id` (text, opcional) — Grupo financeiro da entrada (`diary_<entry_id>`); diárias usam origin `daily_record`, demais custos usam origin `field_diary`, todos com o mesmo link — origem única, sem fonte financeira paralela
+- `created_by` (relation -> `users`)
+- _Regras:_ Isolamento por empresa via `@collection.company_members` (RLS das migrations 0003/0004)
 
 ### `audit_logs` (Trilha de Auditoria)
 

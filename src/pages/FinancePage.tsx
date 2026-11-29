@@ -276,6 +276,7 @@ export default function FinancePage() {
         <div className="space-y-2">
           {filtered.map((t) => {
             const isDaily = t.origin === 'daily_record'
+            const isFieldDiary = t.origin === 'field_diary'
             const isPaid = t.payment_status === 'paid'
 
             return (
@@ -294,10 +295,16 @@ export default function FinancePage() {
                         className={`text-[9px] px-1.5 py-0 ${
                           isDaily
                             ? 'bg-cultivation/10 text-cultivation border-cultivation/40'
-                            : 'bg-muted text-muted-foreground'
+                            : isFieldDiary
+                              ? 'bg-earth/10 text-earth border-earth/40'
+                              : 'bg-muted text-muted-foreground'
                         }`}
                       >
-                        {isDaily ? 'Origem: Diária' : 'Manual'}
+                        {isDaily
+                          ? 'Origem: Diária'
+                          : isFieldDiary
+                            ? 'Origem: Diário de Campo'
+                            : 'Manual'}
                       </Badge>
                       <Badge
                         variant="secondary"

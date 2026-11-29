@@ -533,10 +533,16 @@ export default function Dashboard() {
                         className={`text-[9px] px-1 py-0 ${
                           t.origin === 'daily_record'
                             ? 'bg-cultivation/10 text-cultivation border-cultivation/30'
-                            : 'bg-muted text-muted-foreground'
+                            : t.origin === 'field_diary'
+                              ? 'bg-earth/10 text-earth border-earth/30'
+                              : 'bg-muted text-muted-foreground'
                         }`}
                       >
-                        {t.origin === 'daily_record' ? 'Origem: Diária' : 'Manual'}
+                        {t.origin === 'daily_record'
+                          ? 'Origem: Diária'
+                          : t.origin === 'field_diary'
+                            ? 'Origem: Diário de Campo'
+                            : 'Manual'}
                       </Badge>
                       <Badge
                         variant="secondary"

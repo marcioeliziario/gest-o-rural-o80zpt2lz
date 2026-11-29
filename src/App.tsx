@@ -61,8 +61,9 @@ export default function App() {
                 <Route path="/financeiro/categorias" element={<CategoriesPage />} />
                 <Route path="/configuracoes" element={<SettingsPage />} />
 
-                {/* Planned modules */}
+                {/* Módulos entregues */}
                 <Route path="/diario-campo" element={<FieldDiaryPage />} />
+                {/* Planned modules */}
                 <Route path="/gestao-operacional" element={<OperationsPage />} />
                 <Route path="/producao" element={<ProductionPage />} />
                 <Route path="/comercializacao" element={<CommercializationPage />} />

@@ -45,6 +45,7 @@ const NAV_ITEMS: NavItem[] = [
     path: '/diario-campo',
     icon: ClipboardList,
     status: 'active',
+    children: [{ title: 'Entradas & Fotos', path: '/diario-campo', status: 'active' }],
   },
   {
     title: 'Implantação & Obras',

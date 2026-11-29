@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
-import { pb } from '@/lib/pocketbase/client'
+import pb from '@/lib/pocketbase/client'
 import { formatDateBR, formatCentsToBRL } from '@/lib/money'
 import type { FieldDiaryEntry } from '@/types/database'
 

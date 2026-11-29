@@ -34,7 +34,7 @@ import {
   X,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { getTodayISODate, formatCentsToBRL, parseBRLInputToCents } from '@/lib/money'
+import { getTodayISODate, formatCentsToBRL, parseBRLInputToCents, formatDateBR } from '@/lib/money'
 import { compressImage, revokePreviewUrls } from '@/lib/imageCompression'
 import {
   listFieldDiaryEntries,
@@ -47,8 +47,17 @@ import {
   listProjects,
   listCrops,
 } from '@/services/dataService'
-import type { FieldDiaryEntry, Worker, Property, Project, Crop } from '@/types/database'
+import type {
+  FieldDiaryEntry,
+  FieldDiaryCostType,
+  Worker,
+  Property,
+  Project,
+  Crop,
+} from '@/types/database'
+import { FIELD_DIARY_COST_LABELS } from '@/types/database'
 import { FieldDiaryPhotoGallery, FieldDiaryCosts } from '@/components/FieldDiaryPhotoGallery'
+import { ensureFinancialLink, loadCostsByLink } from '@/lib/fieldDiaryFinance'
 
 interface PendingPhoto {
   file: File
@@ -130,40 +139,7 @@ export default function FieldDiaryPage() {
         toDate: filterTo || undefined,
       })
       setEntries(data)
-
-      // Custos por grupo financeiro (rastreáveis no Financeiro).
-      // Uma única consulta: pega lançamentos com qualquer um dos links das entradas
-      // (origin 'daily_record' OU 'field_diary' — mesma fonte, sem duplicidade).
-      const linkIds = [...new Set(data.map((e) => e.financial_link_id).filter(Boolean))] as string[]
-      if (linkIds.length > 0) {
-        const { pb } = await import('@/lib/pocketbase/client')
-        const costs: Record<string, number> = {}
-        try {
-          const filter = [
-            `company_id = "${currentCompany.id}"`,
-            'is_active = true',
-            `financial_link_id ~ "${linkIds[0]}"`,
-            linkIds.length > 1
-              ? `(${linkIds.map((id) => `financial_link_id ~ "${id}"`).join(' || ')})`
-              : '',
-          ]
-            .filter(Boolean)
-            .join(' && ')
-          const txs = await pb.collection('financial_transactions').getFullList<{
-            financial_link_id?: string
-            amount_cents: number
-          }>({ filter })
-          for (const t of txs) {
-            if (!t.financial_link_id) continue
-            costs[t.financial_link_id] = (costs[t.financial_link_id] ?? 0) + (t.amount_cents ?? 0)
-          }
-        } catch {
-          /* custos são visualização — ignora falha */
-        }
-        setCostsByLink(costs)
-      } else {
-        setCostsByLink({})
-      }
+      setCostsByLink(await loadCostsByLink(currentCompany.id, data))
     } catch (err) {
       console.error(err)
       toast.error('Erro ao carregar entradas do diário.')
@@ -218,7 +194,7 @@ export default function FieldDiaryPage() {
 
     try {
       setSubmitting(true)
-      const entry = await createFieldDiaryEntry(currentCompany.id, {
+      const created = await createFieldDiaryEntry(currentCompany.id, {
         property_id: form.propertyId,
         project_id: form.projectId !== 'none' ? form.projectId : undefined,
         crop_id: form.cropId !== 'none' ? form.cropId : undefined,
@@ -230,13 +206,15 @@ export default function FieldDiaryPage() {
         photos: pendingPhotos.map((p) => p.file),
       })
 
+      // Cria o grupo financeiro da entrada já na criação (rastreabilidade no Financeiro).
+      await ensureFinancialLink(created)
+
       revokePreviewUrls(pendingPhotos.map((p) => p.previewUrl))
       setPendingPhotos([])
       setForm(emptyForm)
       setFormOpen(false)
       toast.success('Entrada do diário registrada com sucesso!')
       await loadEntries()
-      void entry
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Erro ao registrar entrada do diário'
       toast.error(msg)
@@ -662,9 +640,7 @@ function FieldDiaryCostEntry({
   const [open, setOpen] = useState(false)
   const [entryId, setEntryId] = useState('')
   const [entries, setEntries] = useState<FieldDiaryEntry[]>([])
-  const [costType, setCostType] = useState<
-    'labor' | 'fuel' | 'food' | 'transport' | 'materials' | 'other'
-  >('labor')
+  const [costType, setCostType] = useState<FieldDiaryCostType>('labor')
   const [workerId, setWorkerId] = useState('')
   const [daysWorked, setDaysWorked] = useState('1')
   const [rateStr, setRateStr] = useState('70,00')
@@ -693,15 +669,10 @@ function FieldDiaryCostEntry({
 
     try {
       setSubmitting(true)
-      const linkId = entry.financial_link_id || `diary_${entry.id}`
-      if (!entry.financial_link_id) {
-        // Persiste o link na entrada para rastreabilidade futura.
-        const { pb } = await import('@/lib/pocketbase/client')
-        await pb.collection('field_diary_entries').update(entry.id, { financial_link_id: linkId })
-      }
+      // Garante o grupo financeiro da entrada (idempotente) antes de lançar.
+      const linkId = await ensureFinancialLink(entry)
 
       if (costType === 'labor') {
-        const worker = workers.find((w) => w.id === workerId)
         const days = parseFloat(daysWorked.replace(',', '.')) || 0
         const rate = parseBRLInputToCents(rateStr) || 0
         if (!workerId || days <= 0 || rate <= 0) {
@@ -729,6 +700,7 @@ function FieldDiaryCostEntry({
           propertyId: entry.property_id,
           projectId: entry.project_id,
           costType,
+          financialLinkId: linkId,
           date: entry.date,
           amountCents: amount,
           description: description || entry.activities.slice(0, 60),
@@ -804,12 +776,11 @@ function FieldDiaryCostEntry({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="labor">Diárias (mão de obra)</SelectItem>
-                  <SelectItem value="fuel">Combustível</SelectItem>
-                  <SelectItem value="food">Alimentação</SelectItem>
-                  <SelectItem value="transport">Transporte</SelectItem>
-                  <SelectItem value="materials">Materiais</SelectItem>
-                  <SelectItem value="other">Outros</SelectItem>
+                  {(Object.keys(FIELD_DIARY_COST_LABELS) as FieldDiaryCostType[]).map((type) => (
+                    <SelectItem key={type} value={type}>
+                      {FIELD_DIARY_COST_LABELS[type]}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
