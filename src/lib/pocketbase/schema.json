@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T16:52:47.416Z",
+  "generatedAt": "2026-11-29T17:14:49.540Z",
   "collections": [
     {
       "name": "users",
@@ -29,14 +29,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -103,17 +108,24 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
-      "indexes": ["CREATE INDEX idx_companies_created_by ON companies (created_by)"]
+      "indexes": [
+        "CREATE INDEX idx_companies_created_by ON companies (created_by)"
+      ]
     },
     {
       "name": "company_members",
@@ -145,21 +157,32 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["owner", "admin", "manager", "operator", "consultant"]
+          "selectValues": [
+            "owner",
+            "admin",
+            "manager",
+            "operator",
+            "consultant"
+          ]
         },
         {
           "name": "created",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -246,14 +269,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -296,7 +324,12 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["perennial", "annual", "semi_perennial", "intercropped"]
+          "selectValues": [
+            "perennial",
+            "annual",
+            "semi_perennial",
+            "intercropped"
+          ]
         },
         {
           "name": "variety",
@@ -322,17 +355,24 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
-      "indexes": ["CREATE INDEX idx_crops_company ON crops (company_id)"]
+      "indexes": [
+        "CREATE INDEX idx_crops_company ON crops (company_id)"
+      ]
     },
     {
       "name": "projects",
@@ -392,7 +432,12 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["planned", "in_progress", "completed", "paused"]
+          "selectValues": [
+            "planned",
+            "in_progress",
+            "completed",
+            "paused"
+          ]
         },
         {
           "name": "budget_cents",
@@ -436,14 +481,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -481,7 +531,11 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["expense", "investment", "both"]
+          "selectValues": [
+            "expense",
+            "investment",
+            "both"
+          ]
         },
         {
           "name": "is_default",
@@ -494,17 +548,24 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
-      "indexes": ["CREATE INDEX idx_exp_cat_company ON expense_categories (company_id)"]
+      "indexes": [
+        "CREATE INDEX idx_exp_cat_company ON expense_categories (company_id)"
+      ]
     },
     {
       "name": "workers",
@@ -535,7 +596,10 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["occasional", "permanent"]
+          "selectValues": [
+            "occasional",
+            "permanent"
+          ]
         },
         {
           "name": "phone",
@@ -579,17 +643,24 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
-      "indexes": ["CREATE INDEX idx_workers_company ON workers (company_id)"]
+      "indexes": [
+        "CREATE INDEX idx_workers_company ON workers (company_id)"
+      ]
     },
     {
       "name": "daily_work_records",
@@ -678,14 +749,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -759,21 +835,32 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["operational_expense", "investment", "revenue"]
+          "selectValues": [
+            "operational_expense",
+            "investment",
+            "revenue"
+          ]
         },
         {
           "name": "origin",
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["manual", "daily_record", "field_diary"]
+          "selectValues": [
+            "manual",
+            "daily_record",
+            "field_diary"
+          ]
         },
         {
           "name": "payment_status",
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["pending", "paid"]
+          "selectValues": [
+            "pending",
+            "paid"
+          ]
         },
         {
           "name": "amount_cents",
@@ -804,7 +891,14 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["cash", "pix", "transfer", "bank_slip", "card", "other"]
+          "selectValues": [
+            "cash",
+            "pix",
+            "transfer",
+            "bank_slip",
+            "card",
+            "other"
+          ]
         },
         {
           "name": "notes",
@@ -830,14 +924,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -903,14 +1002,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
