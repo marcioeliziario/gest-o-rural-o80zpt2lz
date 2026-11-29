@@ -21,6 +21,7 @@ import SettingsPage from '@/pages/SettingsPage'
 import NotFound from '@/pages/NotFound'
 
 import FieldDiaryPage from '@/pages/FieldDiaryPage'
+import PlatformAdminPage from '@/pages/PlatformAdminPage'
 
 // Planned module pages
 import {
@@ -42,6 +43,9 @@ export default function App() {
           <Routes>
             {/* Public route */}
             <Route path="/auth" element={<AuthPage />} />
+
+            {/* Área do administrador da plataforma (perfil comercial separado) */}
+            <Route path="/admin" element={<PlatformAdminPage />} />
 
             {/* Protected routes within Layout */}
             <Route element={<ProtectedRoute />}>

@@ -44,8 +44,14 @@ export default function AuthPage() {
 
     try {
       setSubmitting(true)
-      await pb.collection('users').authWithPassword(loginEmail.trim(), loginPassword)
+      const auth = await pb.collection('users').authWithPassword(loginEmail.trim(), loginPassword)
       toast.success('Login realizado com sucesso!')
+      // Administrador da plataforma é direcionado à área comercial /admin;
+      // usuários rurais seguem para o app (/Layout rural).
+      if (auth.record?.is_platform_admin === true) {
+        navigate('/admin')
+        return
+      }
       await refreshCompanies()
       navigate('/')
     } catch (err: unknown) {

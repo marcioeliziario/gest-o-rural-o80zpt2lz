@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T17:24:40.769Z",
+  "generatedAt": "2026-11-29T17:51:10.335Z",
   "collections": [
     {
       "name": "users",
@@ -8,7 +8,7 @@
         "list": "id = @request.auth.id",
         "view": "id = @request.auth.id",
         "create": "",
-        "update": "id = @request.auth.id",
+        "update": "id = @request.auth.id && @request.body.is_platform_admin:changed = false",
         "delete": "id = @request.auth.id"
       },
       "fields": [
@@ -37,6 +37,12 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "is_platform_admin",
+          "type": "bool",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": [
@@ -1045,6 +1051,76 @@
         "CREATE INDEX idx_field_diary_property ON field_diary_entries (property_id)",
         "CREATE INDEX idx_field_diary_project ON field_diary_entries (project_id)",
         "CREATE INDEX idx_field_diary_link ON field_diary_entries (financial_link_id)"
+      ]
+    },
+    {
+      "name": "company_licenses",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != '' && @collection.company_members.user_id ?= @request.auth.id && @collection.company_members.company_id ?= company_id",
+        "view": "@request.auth.id != '' && @collection.company_members.user_id ?= @request.auth.id && @collection.company_members.company_id ?= company_id",
+        "create": null,
+        "update": null,
+        "delete": null
+      },
+      "fields": [
+        {
+          "name": "company_id",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "companies"
+        },
+        {
+          "name": "modality",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["lifetime_waiver", "trial", "standard", "enterprise"]
+        },
+        {
+          "name": "start_date",
+          "type": "date",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "expiry_date",
+          "type": "date",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "granted_by",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "users"
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX idx_company_licenses_company ON company_licenses (company_id)",
+        "CREATE INDEX idx_company_licenses_granted_by ON company_licenses (granted_by)"
       ]
     }
   ]

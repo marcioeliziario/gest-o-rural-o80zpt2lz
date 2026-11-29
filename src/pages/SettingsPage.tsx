@@ -48,9 +48,38 @@ import { formatCentsToBRL, parseBRLInputToCents } from '@/lib/money'
 import { ROLE_LABELS } from '@/lib/permissions'
 import { UserRole, CompanyMember } from '@/types/database'
 import { toast } from 'sonner'
+import {
+  getLicenseStatus,
+  LicenseStatus,
+  LICENSE_STATUS_LABELS,
+  LICENSE_MODALITY_LABELS,
+} from '@/lib/commercial'
+import { KeyRound } from 'lucide-react'
+
+function useCompanyLicense(companyId?: string) {
+  const [license, setLicense] = useState<LicenseStatus | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    getLicenseStatus()
+      .then((all) => {
+        if (!cancelled) {
+          const found = all.find((l) => l.company_id === companyId) || null
+          setLicense(found)
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setLicense(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [companyId])
+  return license
+}
 
 export default function SettingsPage() {
   const { user, currentCompany, currentMembership, permissions, refreshCompanies } = useAuth()
+  const companyLicense = useCompanyLicense(currentCompany?.id)
 
   // Company settings
   const [compName, setCompName] = useState('')
@@ -187,6 +216,39 @@ export default function SettingsPage() {
           permissões.
         </p>
       </div>
+
+      {/* Status da licença comercial (leitura — escrita exclusiva do backend) */}
+      {companyLicense && (
+        <Card className="border-border shadow-sm">
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-2">
+              <KeyRound className="h-5 w-5 text-cultivation" aria-hidden="true" />
+              <CardTitle className="text-base font-semibold">Licença da Empresa</CardTitle>
+            </div>
+            <CardDescription className="text-xs">
+              Gerida exclusivamente pela equipe comercial MJ Digital — não pode ser alterada por
+              aqui.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="text-xs space-y-1">
+            <p className="flex items-center gap-2">
+              <span className="font-medium">Situação:</span>
+              <Badge
+                variant={companyLicense.blocked ? 'destructive' : 'secondary'}
+                className={companyLicense.blocked ? '' : 'bg-forest/10 text-forest'}
+              >
+                {LICENSE_STATUS_LABELS[companyLicense.status]}
+              </Badge>
+            </p>
+            <p>
+              <span className="font-medium">Modalidade:</span>{' '}
+              {LICENSE_MODALITY_LABELS[
+                companyLicense.modality as keyof typeof LICENSE_MODALITY_LABELS
+              ] || companyLicense.modality}
+            </p>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Dados da Empresa & Diária Padrão */}
       <Card className="border-border shadow-sm">

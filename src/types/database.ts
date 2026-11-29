@@ -5,6 +5,22 @@ export interface User {
   email: string
   name?: string
   avatar?: string
+  is_platform_admin?: boolean
+  created: string
+  updated: string
+}
+
+// Fundação comercial (licenças por empresa) — escrita exclusiva do backend.
+export type LicenseModality = 'lifetime_waiver' | 'trial' | 'standard' | 'enterprise'
+
+export interface CompanyLicense {
+  id: string
+  company_id: string
+  modality: LicenseModality
+  start_date?: string
+  expiry_date?: string
+  notes?: string
+  granted_by?: string
   created: string
   updated: string
 }
