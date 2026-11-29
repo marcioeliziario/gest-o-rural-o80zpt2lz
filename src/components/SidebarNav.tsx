@@ -44,8 +44,7 @@ const NAV_ITEMS: NavItem[] = [
     title: 'Diário de Campo',
     path: '/diario-campo',
     icon: ClipboardList,
-    status: 'planned',
-    badge: 'Em breve',
+    status: 'active',
   },
   {
     title: 'Implantação & Obras',

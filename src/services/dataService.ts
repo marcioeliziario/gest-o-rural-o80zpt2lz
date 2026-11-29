@@ -9,6 +9,8 @@ import {
   Worker,
   DailyWorkRecord,
   FinancialTransaction,
+  FieldDiaryEntry,
+  FieldDiaryCostType,
   UserRole,
 } from '@/types/database'
 
@@ -321,6 +323,7 @@ export interface CreateDailyRecordInput {
   daily_rate_cents: number
   activity_description?: string
   batch_id?: string
+  financial_link_id?: string
   payment_status?: 'pending' | 'paid'
 }
 
@@ -335,6 +338,7 @@ export async function listDailyRecords(companyId: string): Promise<DailyWorkReco
 /**
  * Registra diária (individual ou dentro de lote coletivo) e CRIA AUTOMATICAMENTE o lançamento financeiro único.
  * Origem = 'daily_record', vinculado ao daily_record_id, impossibilitando duplicidade.
+ * financial_link_id: agrupa lançamentos de uma mesma entrada do Diário de Campo.
  */
 export async function createDailyRecordWithFinancial(
   companyId: string,
@@ -357,6 +361,7 @@ export async function createDailyRecordWithFinancial(
     total_amount_cents: totalAmountCents,
     activity_description: input.activity_description || '',
     batch_id: input.batch_id || '',
+    financial_link_id: input.financial_link_id || '',
     created_by: userId,
   })
 
@@ -385,6 +390,8 @@ export async function createDailyRecordWithFinancial(
   const desc = `Diária (${input.days_worked}x): ${workerName}${input.activity_description ? ' - ' + input.activity_description : ''}`
 
   // 2. Criar lançamento financeiro com origem 'daily_record'
+  // financial_link_id: quando a diária nasce do Diário de Campo, o mesmo link
+  // agrupa TODOS os lançamentos daquela entrada (diárias + insumos) — origem única.
   const transaction = await pb.collection('financial_transactions').create<FinancialTransaction>({
     company_id: companyId,
     property_id: input.property_id,
@@ -392,6 +399,7 @@ export async function createDailyRecordWithFinancial(
     category_id: categoryId || null,
     worker_id: input.worker_id,
     daily_record_id: dailyRecord.id,
+    financial_link_id: input.financial_link_id || '',
     date: input.date,
     transaction_type: transactionType,
     origin: 'daily_record',
@@ -478,5 +486,186 @@ export async function inactivateFinancialTransaction(
   return await pb.collection('financial_transactions').update<FinancialTransaction>(transactionId, {
     is_active: false,
     notes: reason ? `[Inativado: ${reason}]` : '[Inativado pelo usuário]',
+  })
+}
+
+/**
+ * FIELD DIARY (DIÁRIO DE CAMPO)
+ */
+export async function listFieldDiaryEntries(
+  companyId: string,
+  filters?: { propertyId?: string; fromDate?: string; toDate?: string },
+): Promise<FieldDiaryEntry[]> {
+  let filter = `company_id = "${companyId}"`
+  if (filters?.propertyId) filter += ` && property_id = "${filters.propertyId}"`
+  if (filters?.fromDate) filter += ` && date >= "${filters.fromDate}"`
+  if (filters?.toDate) filter += ` && date <= "${filters.toDate}"`
+
+  return await pb.collection('field_diary_entries').getFullList<FieldDiaryEntry>({
+    filter,
+    expand: 'property_id,project_id,crop_id,created_by',
+    sort: '-date,-created',
+  })
+}
+
+/** URL autenticada de foto privada (precisa de file token, gerado pelo SDK PocketBase). */
+export async function getFieldDiaryPhotoUrl(
+  entry: FieldDiaryEntry,
+  filename: string,
+  thumb?: string,
+): Promise<string> {
+  const token = await pb.files.getToken()
+  return pb.files.getURL(entry, filename, { token, thumb })
+}
+
+export async function getFieldDiaryAttachmentUrl(
+  entry: FieldDiaryEntry,
+  filename: string,
+): Promise<string> {
+  const token = await pb.files.getToken()
+  return pb.files.getURL(entry, filename, { token })
+}
+
+export interface CreateFieldDiaryEntryInput {
+  property_id: string
+  project_id?: string
+  crop_id?: string
+  batch_code?: string
+  date: string
+  activities: string
+  observations?: string
+  weather?: string
+  photos?: File[]
+  attachments?: File[]
+}
+
+export async function createFieldDiaryEntry(
+  companyId: string,
+  input: CreateFieldDiaryEntryInput,
+): Promise<FieldDiaryEntry> {
+  const userId = pb.authStore.record?.id
+  if (!userId) throw new Error('Não autenticado')
+
+  const formData = new FormData()
+  formData.append('company_id', companyId)
+  formData.append('property_id', input.property_id)
+  if (input.project_id) formData.append('project_id', input.project_id)
+  if (input.crop_id) formData.append('crop_id', input.crop_id)
+  if (input.batch_code) formData.append('batch_code', input.batch_code)
+  formData.append('date', input.date)
+  formData.append('activities', input.activities)
+  if (input.observations) formData.append('observations', input.observations)
+  if (input.weather) formData.append('weather', input.weather)
+  for (const photo of input.photos ?? []) formData.append('photos', photo)
+  for (const att of input.attachments ?? []) formData.append('attachments', att)
+  formData.append('created_by', userId)
+
+  return await pb.collection('field_diary_entries').create<FieldDiaryEntry>(formData)
+}
+
+export async function updateFieldDiaryEntry(
+  entryId: string,
+  data: Partial<
+    Pick<
+      FieldDiaryEntry,
+      'project_id' | 'crop_id' | 'batch_code' | 'observations' | 'weather' | 'financial_link_id'
+    >
+  >,
+): Promise<FieldDiaryEntry> {
+  return await pb.collection('field_diary_entries').update<FieldDiaryEntry>(entryId, data)
+}
+
+export async function deleteFieldDiaryEntryPhoto(
+  entryId: string,
+  filename: string,
+): Promise<FieldDiaryEntry> {
+  return await pb.collection('field_diary_entries').update<FieldDiaryEntry>(entryId, {
+    'photos-': filename,
+  })
+}
+
+export async function deleteFieldDiaryEntry(entryId: string): Promise<boolean> {
+  return await pb.collection('field_diary_entries').delete(entryId)
+}
+
+/**
+ * Custos lançados a partir de uma entrada do diário de campo.
+ * Reaproveita o fluxo único de diárias (createDailyRecordWithFinancial) para mão de obra
+ * e cria lançamentos manuais com origin='field_diary' para os demais tipos.
+ */
+export async function createFieldDiaryLaborCost(
+  companyId: string,
+  input: {
+    entryId: string
+    financialLinkId: string
+    workerId: string
+    propertyId: string
+    projectId?: string
+    date: string
+    daysWorked: number
+    dailyRateCents: number
+    activityDescription?: string
+  },
+): Promise<FinancialTransaction> {
+  // Reaproveita o fluxo ÚNICO de diárias: origem 'daily_record' no Financeiro,
+  // diária salva em daily_work_records, ambas com o financial_link_id do diário.
+  const { transaction } = await createDailyRecordWithFinancial(companyId, {
+    worker_id: input.workerId,
+    property_id: input.propertyId,
+    project_id: input.projectId,
+    date: input.date,
+    days_worked: input.daysWorked,
+    daily_rate_cents: input.dailyRateCents,
+    activity_description: input.activityDescription,
+    financial_link_id: input.financialLinkId,
+  })
+
+  return transaction
+}
+
+export async function createFieldDiaryExpense(
+  companyId: string,
+  input: {
+    propertyId: string
+    projectId?: string
+    categoryId?: string
+    costType: Exclude<FieldDiaryCostType, 'labor'>
+    financialLinkId?: string
+    date: string
+    amountCents: number
+    description: string
+    paid: boolean
+  },
+): Promise<FinancialTransaction> {
+  const userId = pb.authStore.record?.id
+  if (!userId) throw new Error('Não autenticado')
+
+  const costLabels: Record<FieldDiaryCostType, string> = {
+    labor: 'Mão de obra',
+    fuel: 'Combustível',
+    food: 'Alimentação',
+    transport: 'Transporte',
+    materials: 'Materiais',
+    other: 'Outros (diário)',
+  }
+
+  return await pb.collection('financial_transactions').create<FinancialTransaction>({
+    company_id: companyId,
+    property_id: input.propertyId,
+    project_id: input.projectId || null,
+    category_id: input.categoryId || null,
+    daily_record_id: null,
+    financial_link_id: input.financialLinkId || '',
+    date: input.date,
+    transaction_type: input.projectId ? 'investment' : 'operational_expense',
+    origin: 'field_diary',
+    payment_status: input.paid ? 'paid' : 'pending',
+    amount_cents: input.amountCents,
+    supplier_or_person: '',
+    description: `[Diário] ${costLabels[input.costType]}: ${input.description}`,
+    payment_date: input.paid ? input.date : '',
+    payment_method: input.paid ? 'pix' : '',
+    is_active: true,
+    created_by: userId,
   })
 }

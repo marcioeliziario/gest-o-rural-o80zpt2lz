@@ -1,6 +1,6 @@
 import React from 'react'
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, Users2, DollarSign, PlusCircle, Menu } from 'lucide-react'
+import { LayoutDashboard, ClipboardList, DollarSign, PlusCircle, Menu } from 'lucide-react'
 
 interface MobileBottomNavProps {
   onOpenMenu: () => void
@@ -26,15 +26,15 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ onOpenMenu }) 
       </NavLink>
 
       <NavLink
-        to="/pessoas/diarias"
+        to="/diario-campo"
         className={({ isActive }) =>
           `flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] font-medium transition-colors ${
             isActive ? 'text-primary font-bold' : 'text-muted-foreground hover:text-foreground'
           }`
         }
       >
-        <Users2 className="h-5 w-5 mb-0.5" />
-        <span>Diárias</span>
+        <ClipboardList className="h-5 w-5 mb-0.5" />
+        <span>Diário</span>
       </NavLink>
 
       {/* Quick launch / central action button */}

@@ -20,9 +20,10 @@ import CategoriesPage from '@/pages/CategoriesPage'
 import SettingsPage from '@/pages/SettingsPage'
 import NotFound from '@/pages/NotFound'
 
+import FieldDiaryPage from '@/pages/FieldDiaryPage'
+
 // Planned module pages
 import {
-  FieldDiaryPage,
   FieldParcelsPage,
   NurseryPage,
   OperationsPage,

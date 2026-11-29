@@ -184,6 +184,49 @@ export interface FinancialTransaction {
   }
 }
 
+export type FieldDiaryCostType = 'labor' | 'fuel' | 'food' | 'transport' | 'materials' | 'other'
+
+export const FIELD_DIARY_COST_LABELS: Record<FieldDiaryCostType, string> = {
+  labor: 'Diárias (mão de obra)',
+  fuel: 'Combustível',
+  food: 'Alimentação',
+  transport: 'Transporte',
+  materials: 'Materiais',
+  other: 'Outros',
+}
+
+export interface FieldDiaryEntryCost {
+  id: string
+  cost_type: FieldDiaryCostType
+  description: string
+  amount_cents: number
+}
+
+export interface FieldDiaryEntry {
+  id: string
+  company_id: string
+  property_id: string
+  project_id?: string
+  crop_id?: string
+  batch_code?: string
+  date: string
+  activities: string
+  observations?: string
+  weather?: string
+  photos: string[]
+  attachments: string[]
+  financial_link_id?: string
+  created_by: string
+  created: string
+  updated: string
+  expand?: {
+    property_id?: Property
+    project_id?: Project
+    crop_id?: Crop
+    created_by?: User
+  }
+}
+
 export interface AuditLog {
   id: string
   company_id: string
